@@ -1,0 +1,57 @@
+version: '3.8'
+
+services:
+  # Banco de dados PostgreSQL
+  postgres:
+    image: postgres:15-alpine
+    container_name: movies_postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "${DOCKER_POSTGRES_PORT}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - ${DOCKER_NETWORK_NAME}
+    env_file:
+      - .env
+
+  # Aplicação Spring Boot
+  app:
+    build: .
+    container_name: movies_app
+    ports:
+      - "${DOCKER_APP_PORT}:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      SERVER_PORT: ${SERVER_PORT}
+      APP_NAME: ${APP_NAME}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRATION: ${JWT_EXPIRATION}
+      LOG_LEVEL_APP: ${LOG_LEVEL_APP}
+      LOG_LEVEL_SECURITY: ${LOG_LEVEL_SECURITY}
+      LOG_LEVEL_HIBERNATE: ${LOG_LEVEL_HIBERNATE}
+      LOG_LEVEL_SQL: ${LOG_LEVEL_SQL}
+      TIMEZONE: ${TIMEZONE}
+      H2_CONSOLE_ENABLED: ${H2_CONSOLE_ENABLED}
+      H2_CONSOLE_PATH: ${H2_CONSOLE_PATH}
+    depends_on:
+      - postgres
+    networks:
+      - ${DOCKER_NETWORK_NAME}
+    restart: unless-stopped
+    env_file:
+      - .env
+
+volumes:
+  postgres_data:
+
+networks:
+  ${DOCKER_NETWORK_NAME}:
+    driver: bridge

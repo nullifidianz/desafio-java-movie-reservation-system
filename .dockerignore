@@ -1,0 +1,20 @@
+# Arquivos e diretórios que não devem ser incluídos no Docker
+target/
+!target/*.jar
+.git
+.gitignore
+README.md
+Dockerfile
+docker-compose.yml
+.dockerignore
+*.md
+src/
+pom.xml
+mvnw
+mvnw.cmd
+
+# Arquivos de ambiente (não devem ser incluídos na imagem)
+.env
+.env.local
+.env.production
+.env.development
